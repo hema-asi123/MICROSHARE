@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicroShare - Connect Instantly</title>
+    <style>
+        /* Modern Styling (Dark Mode theme) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #15202b;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        header {
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #38444d;
+        }
+
+        header h1 {
+            color: #1da1f2;
+            font-size: 28px;
+        }
+
+        main {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Post Creation Box */
+        .feed-composer {
+            background-color: #192734;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #38444d;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            background-color: transparent;
+            border: none;
+            color: white;
+            font-size: 16px;
+            resize: none;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        textarea::placeholder {
+            color: #8899a6;
+        }
+
+        .composer-bottom {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        button {
+            background-color: #1da1f2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #1a91da;
+        }
+
+        /* The Feed and Post Layout */
+        .feed {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .post {
+            background-color: #192734;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #38444d;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #71767b;
+            border-radius: 50%;
+        }
+
+        .user-info .name {
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .user-info .handle {
+            color: #8899a6;
+            font-size: 13px;
+        }
+
+        .post-content {
+            font-size: 16px;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            word-wrap: break-word;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 20px;
+        }
+
+        .like-btn {
+            background: none;
+            border: none;
+            color: #8899a6;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .like-btn.liked {
+            color: #e0245e;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>MicroShare</h1>
+    </header>
+
+    <main>
+        <!-- Box to type new posts -->
+        <section class="feed-composer">
+            <textarea id="postInput" placeholder="What's happening?"></textarea>
+            <div class="composer-bottom">
+                <button onclick="createNewPost()">Post</button>
+            </div>
+        </section>
+
+        <!-- Container where all posts will appear -->
+        <section class="feed" id="postFeed">
+            <!-- Sample Post -->
+            <div class="post">
+                <div class="post-header">
+                    <div class="avatar" style="background-color: #1da1f2;"></div>
+                    <div class="user-info">
+                        <div class="name">Jane Doe</div>
+                        <div class="handle">@janedoe</div>
+                    </div>
+                </div>
+                <div class="post-content">Welcome to MicroShare! Type a message above to test out your new social media platform.</div>
+                <div class="post-actions">
+                    <button class="like-btn" onclick="toggleLike(this)">❤️ <span class="like-count">0</span></button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Function to handle adding a new post
+        function createNewPost() {
+            const postInput = document.getElementById('postInput');
+            const postText = postInput.value.trim();
+
+            // Error check: don't post if the box is empty
+            if (postText === "") {
+                alert("Please write something before posting!");
+                return;
+            }
+
+            const feed = document.getElementById('postFeed');
+
+            // Create HTML structure for the new post
+            const newPost = document.createElement('div');
+            newPost.classList.add('post');
+            newPost.innerHTML = `
+                <div class="post-header">
+                    <div class="avatar" style="background-color: #9370DB;"></div>
+                    <div class="user-info">
+                        <div class="name">You</div>
+                        <div class="handle">@current_user</div>
+                    </div>
+                </div>
+                <div class="post-content">${escapeHTML(postText)}</div>
+                <div class="post-actions">
+                    <button class="like-btn" onclick="toggleLike(this)">❤️ <span class="like-count">0</span></button>
+                </div>
+            `;
+
+            // Insert the new post at the top of the feed
+            feed.insertBefore(newPost, feed.firstChild);
+
+            // Clear out the input box for the next post
+            postInput.value = "";
+        }
+
+        // Function to handle the like button functionality
+        function toggleLike(button) {
+            const countSpan = button.querySelector('.like-count');
+            let currentLikes = parseInt(countSpan.innerText);
+
+            if (button.classList.contains('liked')) {
+                button.classList.remove('liked');
+                countSpan.innerText = currentLikes - 1;
+            } else {
+                button.classList.add('liked');
+                countSpan.innerText = currentLikes + 1;
+            }
+        }
+
+        // Security feature: prevents users from breaking the site with malicious text
+        function escapeHTML(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
